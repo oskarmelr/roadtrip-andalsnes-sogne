@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadtrip: Åndalsnes → Søgne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kart:#EDF1EC;
+  --kote:#CBD8CC;
+  --gran:#1E2D26;
+  --dnt:#C8102E;
+  --skilt:#FFD320;
+  --vann:#3E6E8E;
+  --hvit:#FFFFFF;
+  --skygge:0 2px 10px rgba(30,45,38,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{
+  font-family:'Source Sans 3',sans-serif;
+  color:var(--gran);
+  background-color:var(--kart);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23CBD8CC' stroke-width='1.2'%3E%3Cpath d='M-20 80 Q 90 20 190 90 T 440 70'/%3E%3Cpath d='M-20 140 Q 110 70 210 150 T 440 130'/%3E%3Cpath d='M-20 210 Q 100 150 230 215 T 440 200'/%3E%3Cpath d='M-20 290 Q 130 220 240 295 T 440 270'/%3E%3Cpath d='M-20 360 Q 110 300 250 365 T 440 340'/%3E%3C/g%3E%3C/svg%3E");
+  line-height:1.55;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+/* ---------- HERO ---------- */
+header{padding:64px 0 40px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dnt);margin-bottom:14px}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(44px,9vw,86px);line-height:.95;text-transform:uppercase}
+h1 .pil{color:var(--dnt)}
+.under{font-size:18px;max-width:60ch;margin-top:18px}
+.fakta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.fakta span{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--hvit);border:1.5px solid var(--gran);border-radius:4px;padding:6px 12px;box-shadow:2px 2px 0 var(--gran)}
+.toppknapper{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+/* ---------- KNAPPER ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;border-radius:6px;padding:9px 15px;transition:transform .12s ease, box-shadow .12s ease;line-height:1.2}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--vann);outline-offset:2px}
+.btn-tur{background:var(--hvit);color:var(--dnt);border:2px solid var(--dnt)}
+.btn-tur .t{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--dnt);color:#fff;font-family:'Barlow Condensed';font-size:15px;font-weight:700}
+.btn-rute{background:var(--skilt);color:#111;border:2px solid #111;box-shadow:2px 2px 0 #111}
+.btn-rute:hover{box-shadow:3px 4px 0 #111}
+.btn-info{background:var(--gran);color:#fff;border:2px solid var(--gran)}
+.btn-vann{background:var(--vann);color:#fff;border:2px solid var(--vann)}
+
+/* ---------- LØYPA ---------- */
+.loype{position:relative;padding:30px 0 10px}
+.loype::before{content:"";position:absolute;left:25px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(var(--dnt) 0 14px, transparent 14px 26px);border-radius:2px}
+.dag{position:relative;padding-left:72px;margin-bottom:26px}
+.t-merke{position:absolute;left:4px;top:10px;width:46px;height:46px;border-radius:50%;background:var(--dnt);color:#fff;display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:21px;border:3px solid var(--kart);box-shadow:var(--skygge);z-index:1}
+
+/* ---------- NEDTREKK: DAGER ---------- */
+details.kort{background:var(--hvit);border-radius:12px;box-shadow:var(--skygge);border:1px solid #DCE4DD;overflow:hidden}
+details.kort > summary{list-style:none;cursor:pointer;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+details.kort > summary::-webkit-details-marker{display:none}
+details.kort > summary:hover{background:#FAFCFA}
+details.kort > summary:focus-visible{outline:3px solid var(--vann);outline-offset:-3px}
+.kort-titler h2{font-family:'Barlow Condensed';font-weight:700;font-size:28px;text-transform:uppercase;line-height:1.05}
+.etappe{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--vann);margin-top:3px}
+.chevron{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:2px solid var(--gran);display:grid;place-items:center;font-size:16px;transition:transform .2s ease;background:var(--hvit)}
+details.kort[open] > summary .chevron{transform:rotate(180deg);background:var(--gran);color:#fff}
+details.kort[open] > summary{border-bottom:3px solid var(--kart)}
+.kort-innhold{padding:8px 24px 20px}
+
+/* ---------- NEDTREKK: ALTERNATIVER ---------- */
+.blokk{padding:14px 0;border-bottom:1px dashed var(--kote)}
+.blokk:last-of-type{border-bottom:none}
+.blokk h3{font-family:'Barlow Condensed';font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dnt);margin-bottom:8px}
+.alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0}
+.alt .navn{font-weight:700}
+.alt .meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5A6B60;background:var(--kart);border-radius:4px;padding:2px 8px}
+.alt .om{flex-basis:100%;font-size:14.5px;color:#3C4A42;margin-top:-2px}
+.alt .knapper{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.anbefalt{background:#FBF6E8;border-left:4px solid var(--skilt);border-radius:0 8px 8px 0;padding-left:12px!important;margin-left:-12px}
+details.flere{margin-top:6px;border:1.5px dashed var(--kote);border-radius:8px;background:#FAFCFA}
+details.flere > summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:700;font-size:14px;color:var(--vann);display:flex;align-items:center;gap:8px}
+details.flere > summary::-webkit-details-marker{display:none}
+details.flere > summary::before{content:"▸";transition:transform .15s ease}
+details.flere[open] > summary::before{transform:rotate(90deg)}
+details.flere > summary:focus-visible{outline:3px solid var(--vann);outline-offset:-3px}
+details.flere .alt{padding:10px 14px;border-top:1px solid #EDF1EC}
+.merk{font-size:14px;background:var(--kart);border-left:4px solid var(--vann);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+
+/* ---------- SJEKKLISTE ---------- */
+.sjekk{background:var(--gran);color:#EDF1EC;border-radius:14px;padding:30px 28px;margin:26px 0 30px}
+.sjekk h2{font-family:'Barlow Condensed';font-size:32px;text-transform:uppercase;margin-bottom:6px}
+.sjekk p{color:#B9C7BD;font-size:15px;margin-bottom:16px}
+.sjekk ul{list-style:none}
+.sjekk li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15.5px}
+.sjekk li:last-child{border-bottom:none}
+.sjekk input[type=checkbox]{width:19px;height:19px;margin-top:3px;accent-color:var(--skilt);flex-shrink:0;cursor:pointer}
+.sjekk li a{color:var(--skilt)}
+.regler{font-size:14.5px;background:var(--hvit);border:1px solid #DCE4DD;border-radius:12px;padding:18px 22px;margin-bottom:50px;box-shadow:var(--skygge)}
+.regler strong{color:var(--dnt)}
+footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#7A8A7F;padding:0 0 40px}
+
+@media (max-width:600px){
+  .dag{padding-left:58px}
+  .t-merke{width:40px;height:40px;font-size:18px;left:6px}
+  .loype::before{left:24px}
+  details.kort > summary,.kort-innhold{padding-left:16px;padding-right:16px}
+  .kort-titler h2{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Roadtrip · sommer 2026 · 2 personer, 1 bil, 2 hengekøyer</p>
+  <h1>Åndalsnes <span class="pil">→</span> Søgne</h1>
+  <p class="under">Gjennom fjellheimen: Jotunheimen, Valdres og Setesdal. Trykk på en dag for å åpne den — hovedforslaget ligger øverst (gult felt), og flere alternativer ligger i nedtrekksmenyen under.</p>
+  <div class="fakta">
+    <span>5–6 DAGER</span><span>~15 T KJØRING</span><span>4 FJELLOMRÅDER</span><span>∞ BADEPLASSER</span>
+  </div>
+  <div class="toppknapper">
+    <a class="btn btn-vann" href="https://www.yr.no" target="_blank" rel="noopener">☁ Vær: yr.no</a>
+    <a class="btn btn-info" href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">⚠ Veimeldinger</a>
+    <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=%C3%85ndalsnes%2C+Norway&destination=S%C3%B8gne%2C+Norway&waypoints=Lom%2C+Norway%7CGjendesheim%2C+Norway%7CBeitost%C3%B8len%2C+Norway%7CHovden%2C+Bykle%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Hele ruta i Maps</a>
+  </div>
+</header>
+
+<div class="loype">
+
+<!-- ============ DAG 1 ============ -->
+<section class="dag">
+  <div class="t-merke">T1</div>
+  <details class="kort" open>
+    <summary>
+      <div class="kort-titler">
+        <h2>Dag 1 · Åndalsnes → Lom</h2>
+        <p class="etappe">2,5–3,5 T KJØRING · STOPP UNDERVEIS</p>
+      </div>
+      <span class="chevron">▾</span>
+    </summary>
+    <div class="kort-innhold">
+
+      <div class="blokk">
+        <h3>Kjørerute</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Via Trollstigen og Valldal</span><span class="meta">~3,5 t</span>
+          <p class="om">Klassikeren — sjekk at veien er åpen først! Stopp: Trollstigen utsiktspunkt, Gudbrandsjuvet, jordbær i Valldal i sesongen.</p>
+          <span class="knapper">
+            <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=%C3%85ndalsnes%2C+Norway&destination=Lom%2C+Norway&waypoints=Trollstigen%2C+Norway%7CValldal%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
+            <a class="btn btn-info" href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">⚠ Sjekk status</a>
+          </span>
+        </div>
+        <details class="flere">
+          <summary>Flere kjørealternativer</summary>
+          <div class="alt">
+            <span class="navn">E136 gjennom Romsdalen → Vågå</span><span class="meta">~2,5 t · alltid åpen</span>
+            <p class="om">Slett ikke noe dårlig alternativ — Slettafossen og Kylling bru ligger rett ved veien.</p>
+            <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=%C3%85ndalsnes%2C+Norway&destination=Lom%2C+Norway&waypoints=V%C3%A5g%C3%A5%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Omvei via Geiranger</span><span class="meta">~5 t · turistklassiker</span>
+            <p class="om">Trollstigen → Valldal → ferge Eidsdal–Linge → Ørnesvingene og Geiranger → Lom. Lang dag, men episk.</p>
+            <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=%C3%85ndalsnes%2C+Norway&destination=Lom%2C+Norway&waypoints=Valldal%2C+Norway%7CGeiranger%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Kveldsaktivitet ved Lom</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Lom sentrum + Bakeriet i Lom</span><span class="meta">strekke beina</span>
+          <p class="om">Stavkirka, Norsk fjellsenter og landets kanskje beste bakeri. Handle inn — siste store butikk før fjellet.</p>
+          <span class="knapper"><a class="btn btn-info" href="https://www.google.com/maps/search/?api=1&query=Bakeriet+i+Lom" target="_blank" rel="noopener">Bakeriet i Lom</a></span>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Kveldstur: Lomseggen</span><span class="meta">2–3 t</span>
+            <p class="om">Utsikt over Lom og Bøverdalen i kveldssol.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/1113430" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Bad i Otta-elva eller Bøvra</span><span class="meta">friskt!</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Overnatting</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Hengekøye/bil i Bøverdalen</span><span class="meta">gratis</span>
+          <p class="om">Mange fine plasser langs elva Bøvra på vei opp mot Juvasshytta — kort vei til morgendagens start.</p>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Camping i Lom</span><span class="meta">~250–400 kr · dusj</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.google.com/maps/search/?api=1&query=camping+Lom+Norway" target="_blank" rel="noopener">Finn camping</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Røisheim eller Elveseter</span><span class="meta">spandér-natt</span>
+            <p class="om">Historiske fjellhoteller i Bøverdalen hvis dere vil starte turen mykt.</p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </details>
+</section>
+
+<!-- ============ DAG 2 ============ -->
+<section class="dag">
+  <div class="t-merke">T2</div>
+  <details class="kort">
+    <summary>
+      <div class="kort-titler">
+        <h2>Dag 2 · Galdhøpiggen — Norges tak</h2>
+        <p class="etappe">LOM → JUVASSHYTTA → GJENDESHEIM · ~2 T KJØRING</p>
+      </div>
+      <span class="chevron">▾</span>
+    </summary>
+    <div class="kort-innhold">
+
+      <div class="blokk">
+        <h3>Topptur</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Galdhøpiggen fra Juvasshytta</span><span class="meta">~6 t t/r · 600 hm · bre</span>
+          <p class="om">Guidet bretur til Norges høyeste punkt (2469 moh). Daglige avganger i sesongen — book på forhånd!</p>
+          <span class="knapper">
+            <a class="btn btn-tur" href="https://ut.no/turforslag/116788" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a>
+            <a class="btn btn-info" href="http://www.juvasshytta.no" target="_blank" rel="noopener">Book bretur</a>
+            <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Lom%2C+Norway&destination=Juvasshytta%2C+B%C3%B8verdalen%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
+          </span>
+        </div>
+        <details class="flere">
+          <summary>Flere toppturer</summary>
+          <div class="alt">
+            <span class="navn">Galdhøpiggen fra Spiterstulen</span><span class="meta">7–8 t · 1400 hm · brefritt</span>
+            <p class="om">Lengre og tøffere, men ingen bre og ingen guide nødvendig.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/1115743" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Glittertind fra Glitterheim</span><span class="meta">6–7 t</span>
+            <p class="om">Norges nest høyeste — ofte roligere enn Galdhøpiggen.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/116787" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Klimapark 2469 + istunnel</span><span class="meta">3 t · guidet</span>
+            <p class="om">Tunnel inn i isen ved Juvasshytta — fint kombinert med kortere tur.</p>
+            <span class="knapper"><a class="btn btn-info" href="https://www.klimapark2469.no" target="_blank" rel="noopener">Klimapark</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Sognefjellsvegen som omvei</span><span class="meta">+2–3 t kjøring</span>
+            <p class="om">Nord-Europas høyeste fjellovergang — hvis dere heller vil ha en kjøre- og fotodag.</p>
+            <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Lom%2C+Norway&destination=Sognefjellshytta%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Kjørerute videre</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Over Valdresflye til Gjendesheim</span><span class="meta">~1,5 t</span>
+          <p class="om">Nasjonal turistveg — nydelig i kveldslys. Stopp ved Vargebakkane-utsikten.</p>
+          <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Juvasshytta%2C+B%C3%B8verdalen%2C+Norway&destination=Gjendesheim%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+        </div>
+      </div>
+
+      <div class="blokk">
+        <h3>Overnatting</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Hengekøye/bil ved Gjende eller på Valdresflye</span><span class="meta">gratis</span>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Gjendesheim DNT</span><span class="meta">middag + badstu</span>
+            <p class="om">Fortjent luksus etter toppen: treretters, badstu og bad i Gjende.</p>
+            <span class="knapper"><a class="btn btn-info" href="https://www.dnt.no/gjendesheim" target="_blank" rel="noopener">Gjendesheim</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Bessheim fjellstue</span><span class="meta">10 min unna</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.bessheim.no" target="_blank" rel="noopener">Bessheim</a></span>
+          </div>
+        </details>
+      </div>
+
+      <p class="merk">🎟 <strong>Book Gjende-ferga til i morgen nå</strong> — tidlig avgang til Memurubu fylles fort: <a href="https://gjende.no" target="_blank" rel="noopener">gjende.no</a></p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ DAG 3 ============ -->
+<section class="dag">
+  <div class="t-merke">T3</div>
+  <details class="kort">
+    <summary>
+      <div class="kort-titler">
+        <h2>Dag 3 · Besseggen eller Knutshøe</h2>
+        <p class="etappe">GJENDESHEIM → BYGDIN / BEITOSTØLEN · 0,5–1 T KJØRING</p>
+      </div>
+      <span class="chevron">▾</span>
+    </summary>
+    <div class="kort-innhold">
+
+      <div class="blokk">
+        <h3>Topptur</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Besseggen</span><span class="meta">14 km · 6–8 t</span>
+          <p class="om">Morgenferge til Memurubu, gå eggen tilbake mot Gjendesheim — da har dere den i riktig retning.</p>
+          <span class="knapper">
+            <a class="btn btn-tur" href="https://ut.no/turforslag/1110295" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a>
+            <a class="btn btn-info" href="https://gjende.no" target="_blank" rel="noopener">Fergebillett</a>
+          </span>
+        </div>
+        <details class="flere">
+          <summary>Flere toppturer og aktiviteter</summary>
+          <div class="alt">
+            <span class="navn">Knutshøe — «lille Besseggen»</span><span class="meta">4–5 t · gratis · klyving</span>
+            <p class="om">Villere, roligere og minst like fin utsikt over Gjende. Ingen ferge å rekke. Ikke for høyderedde.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/114763" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Veslfjellet uten egga</span><span class="meta">4–5 t · snill</span>
+            <p class="om">Opp den vanlige stien fra Gjendesheim og samme vei ned — utsikten uten klyvingen.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/114842" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Synshorn via ferrata (Bygdin)</span><span class="meta">2–3 t · utstyrsleie</span>
+            <p class="om">Klatresti rett ved Bygdin — kan også tas som kveldsaktivitet etter en kortere tur.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/1111726451" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Hviledag: fiske eller robåt på Gjende</span><span class="meta">rolig</span>
+            <p class="om">Kjøp fiskekort — ørreten i Gjende er berømt.</p>
+            <span class="knapper"><a class="btn btn-info" href="https://www.inatur.no/fiske" target="_blank" rel="noopener">Fiskekort (inatur)</a></span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Kjørerute</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Gjendesheim → Bygdin → Beitostølen</span><span class="meta">~50 min</span>
+          <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Gjendesheim%2C+Norway&destination=Beitost%C3%B8len%2C+Norway&waypoints=Bygdin%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+        </div>
+      </div>
+
+      <div class="blokk">
+        <h3>Overnatting</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Hengekøye ved Bygdin-vannet</span><span class="meta">gratis</span>
+          <p class="om">Snaufjell — sjekk at dere finner trær, eller ha liggeunderlag til bilen i bakhånd.</p>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Arctic Dome, Bygdin høyfjellshotell</span><span class="meta">spandér-natt ✨</span>
+            <p class="om">Sove under stjernehimmelen i glasskuppel etter toppturen. Historisk hotell fra 1912 med nydelig mat.</p>
+            <span class="knapper"><a class="btn btn-info" href="http://www.bygdin.com" target="_blank" rel="noopener">Bygdin.com</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Camping/leilighet på Beitostølen</span><span class="meta">dusj + fasiliteter</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.google.com/maps/search/?api=1&query=camping+Beitost%C3%B8len" target="_blank" rel="noopener">Finn overnatting</a></span>
+          </div>
+        </details>
+      </div>
+
+      <p class="merk">☁️ Kun i god sikt! Bytt gjerne rekkefølge på dag 2 og 3 etter <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a>.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ DAG 4 ============ -->
+<section class="dag">
+  <div class="t-merke">T4</div>
+  <details class="kort">
+    <summary>
+      <div class="kort-titler">
+        <h2>Dag 4 · Beitostølen + sørover</h2>
+        <p class="etappe">BEITOSTØLEN → FAGERNES → GEILO → HAUKELI → HOVDEN · ~5 T KJØRING</p>
+      </div>
+      <span class="chevron">▾</span>
+    </summary>
+    <div class="kort-innhold">
+
+      <div class="blokk">
+        <h3>Aktivitet på formiddagen</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Sykle Mjølkevegen</span><span class="meta">2–4 t · sykkelleie</span>
+          <p class="om">En av Norges fineste grusruter over stølsfjellet. Lei sykler på Beitostølen og ta en etappe.</p>
+          <span class="knapper">
+            <a class="btn btn-tur" href="https://mjolkevegen.no" target="_blank" rel="noopener"><span class="t">T</span>Rutebeskrivelse</a>
+            <a class="btn btn-info" href="http://www.beitostolenrental.com" target="_blank" rel="noopener">Sykkelleie</a>
+          </span>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Bitihorn</span><span class="meta">1,5–2 t · rett ved veien</span>
+            <p class="om">Markant topp mellom Beitostølen og Bygdin — rask og takknemlig morgentur.</p>
+            <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/1112154979" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Kano/bading i Vinstervatn</span><span class="meta">rolig</span>
+            <p class="om">Stille fjellvann nord for Beitostølen — fint for et morgenbad eller padletur.</p>
+          </div>
+          <div class="alt">
+            <span class="navn">Ren transportdag</span><span class="meta">tidlig start</span>
+            <p class="om">Kjør tidlig og bruk kvelden på Hovden i stedet — f.eks. kveldstur på Nos.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Kjørerute</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Via Gol – Geilo – Haukeli</span><span class="meta">~5 t</span>
+          <p class="om">Over kanten av Hardangervidda. Lunsj-/handlestopp i Fagernes eller Geilo. Fyll tanken i Fagernes!</p>
+          <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Beitost%C3%B8len%2C+Norway&destination=Hovden%2C+Bykle%2C+Norway&waypoints=Fagernes%2C+Norway%7CGeilo%2C+Norway%7CHaukeli%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+        </div>
+        <details class="flere">
+          <summary>Flere kjørealternativer</summary>
+          <div class="alt">
+            <span class="navn">Via Numedal og Rjukan</span><span class="meta">~5,5 t</span>
+            <p class="om">Litt lengre, men frister Gaustatoppen? Kan også tas med Gaustabanen inne i fjellet.</p>
+            <span class="knapper">
+              <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Beitost%C3%B8len%2C+Norway&destination=Hovden%2C+Bykle%2C+Norway&waypoints=Rjukan%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
+              <a class="btn btn-tur" href="https://ut.no/turforslag/115067" target="_blank" rel="noopener"><span class="t">T</span>Gaustatoppen</a>
+            </span>
+          </div>
+          <div class="alt">
+            <span class="navn">Dele etappen i to</span><span class="meta">+1 dag</span>
+            <p class="om">Overnatt ved Geilo eller Haukeli — da blir turen 6 dager og ingen dag over 3 t kjøring.</p>
+            <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Beitost%C3%B8len%2C+Norway&destination=Geilo%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Etappe 1: til Geilo</a></span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Overnatting</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Bil/hengekøye ved Hartevatn, Hovden</span><span class="meta">gratis</span>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Camping på Hovden</span><span class="meta">dusj + fasiliteter</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.google.com/maps/search/?api=1&query=camping+Hovden+Setesdal" target="_blank" rel="noopener">Finn camping</a></span>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </details>
+</section>
+
+<!-- ============ DAG 5 ============ -->
+<section class="dag">
+  <div class="t-merke">T5</div>
+  <details class="kort">
+    <summary>
+      <div class="kort-titler">
+        <h2>Dag 5 · Setesdal og hjem</h2>
+        <p class="etappe">HOVDEN → BYGLANDSFJORD → SØGNE · ~3 T KJØRING</p>
+      </div>
+      <span class="chevron">▾</span>
+    </summary>
+    <div class="kort-innhold">
+
+      <div class="blokk">
+        <h3>Morgen på Hovden</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Nos</span><span class="meta">2–3 t</span>
+          <p class="om">Hovdens nærmeste utsiktstopp — panorama over hele øvre Setesdal.</p>
+          <span class="knapper"><a class="btn btn-tur" href="https://ut.no/turforslag/116689" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a></span>
+        </div>
+        <details class="flere">
+          <summary>Flere alternativer</summary>
+          <div class="alt">
+            <span class="navn">Morgenbad i Hartevatn + rolig start</span><span class="meta">😌</span>
+          </div>
+          <div class="alt">
+            <span class="navn">Hovden Badeland</span><span class="meta">regnværsplan</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.google.com/maps/search/?api=1&query=Hovden+Badeland" target="_blank" rel="noopener">Finn fram</a></span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Stopp nedover dalen</h3>
+        <div class="alt anbefalt">
+          <span class="navn">Honnevje rasteplass (Valle)</span><span class="meta">badekulp 🏊</span>
+          <p class="om">Kanskje Norges fineste rasteplass — badekulp i elva med brygge. NB: ikke lov å overnatte her.</p>
+          <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Hovden%2C+Bykle%2C+Norway&destination=Honnevje%2C+Valle%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+        </div>
+        <div class="alt anbefalt">
+          <span class="navn">Kanopadling — Neset Camping, Byglandsfjord</span><span class="meta">2–3 t · kanoleie</span>
+          <p class="om">Lei kano rett fra stranda og padle på Byglandsfjorden. Kan også brukes som siste overnatting.</p>
+          <span class="knapper">
+            <a class="btn btn-info" href="http://www.neset.no" target="_blank" rel="noopener">Neset Camping</a>
+            <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Valle%2C+Norway&destination=Neset+Camping%2C+Byglandsfjord%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
+          </span>
+        </div>
+        <details class="flere">
+          <summary>Flere stopp og aktiviteter</summary>
+          <div class="alt">
+            <span class="navn">Rafting/zipline — TrollAktiv (Evje)</span><span class="meta">halvdags</span>
+            <p class="om">Rafting i Otra, klatrepark og zipline — hvis dere vil avslutte med adrenalin.</p>
+            <span class="knapper"><a class="btn btn-info" href="https://www.trollaktiv.no" target="_blank" rel="noopener">TrollAktiv</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Reiårsfossen + sylvsmedene i Setesdal</span><span class="meta">kulturstopp</span>
+            <p class="om">Fossefall rett ved veien, og sølvsmedtradisjonen dalen er kjent for.</p>
+          </div>
+          <div class="alt">
+            <span class="navn">Mineralparken på Evje</span><span class="meta">regnværsplan</span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.mineralparken.no" target="_blank" rel="noopener">Mineralparken</a></span>
+          </div>
+          <div class="alt">
+            <span class="navn">Bading ved sandstrendene langs Byglandsfjorden</span><span class="meta">gratis</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="blokk">
+        <h3>Siste etappe</h3>
+        <div class="alt anbefalt">
+          <span class="navn">RV9 → Søgne</span><span class="meta">~1,5 t fra Byglandsfjord</span>
+          <span class="knapper"><a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Byglandsfjord%2C+Norway&destination=S%C3%B8gne%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a></span>
+        </div>
+      </div>
+
+      <p class="merk">🏁 Vel hjemme! Eller… én natt til på Neset Camping?</p>
+    </div>
+  </details>
+</section>
+
+</div><!-- /loype -->
+
+<!-- ============ SJEKKLISTE ============ -->
+<section class="sjekk" id="sjekkliste">
+  <h2>Sjekkliste før avreise</h2>
+  <p>Huk av etter hvert — avhukingene lagres i nettleseren din og huskes til neste besøk.</p>
+  <ul>
+    <li><input type="checkbox" id="c1"><label for="c1">Book <a href="https://gjende.no" target="_blank" rel="noopener">Gjende-ferga</a> — tidlig avgang til Memurubu</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Book <a href="http://www.juvasshytta.no" target="_blank" rel="noopener">guidet bretur Galdhøpiggen</a></label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">Sjekk <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Trollstigen-status</a> dagen før</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">Sjekk <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> — Besseggen/Knutshøe kun i god sikt</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Hengekøyer + underquilt/liggeunderlag + tarp</label></li>
+    <li><input type="checkbox" id="c6"><label for="c6">Myggmiddel (Bøverdalen og Setesdal…)</label></li>
+    <li><input type="checkbox" id="c7"><label for="c7">Badetøy + tursko med god såle (klyving!)</label></li>
+    <li><input type="checkbox" id="c8"><label for="c8">Vipps/kontanter til kanoleie og campingdusj</label></li>
+    <li><input type="checkbox" id="c9"><label for="c9">Fyll drivstoff i Lom og Fagernes</label></li>
+    <li><input type="checkbox" id="c10"><label for="c10">Last ned offline-kart (Google Maps / Norgeskart)</label></li>
+  </ul>
+</section>
+
+<section class="regler">
+  <strong>Hengekøye- og bilovernatting:</strong> Allemannsretten gjelder hele ruta — hold minst 150 m fra bebodde hus og hytter, maks to netter på samme sted, og ta med alt søppel. Enkelte rasteplasser (bl.a. Honnevje) har <strong>forbud mot overnatting</strong>: bad der, sov et annet sted. På snaufjellet (Valdresflye, Hovden) kan trær være mangelvare — ha liggeunderlag til bilen i bakhånd.
+</section>
+
+<footer>ÅNDALSNES → SØGNE · GOD TUR! 🏔</footer>
+
+</div>
+
+<script>
+/* Persistent sjekkliste: husker avhukinger i localStorage mellom besøk */
+(function(){
+  var KEY = 'roadtrip-sjekkliste';
+  var bokser = document.querySelectorAll('#sjekkliste input[type=checkbox]');
+  var lagret = {};
+  try { lagret = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { lagret = {}; }
+
+  function lagre(){
+    var data = {};
+    bokser.forEach(function(b){ data[b.id] = b.checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+  }
+
+  bokser.forEach(function(b){
+    if (lagret[b.id]) b.checked = true;
+    b.addEventListener('change', lagre);
+  });
+})();
+</script>
+
+</body>
+</html>
