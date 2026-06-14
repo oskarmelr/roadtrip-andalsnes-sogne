@@ -40,7 +40,7 @@ h1 .pil{color:var(--dnt)}
 .toppknapper{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 
 /* ---------- KNAPPER ---------- */
-.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;border-radius:6px;padding:9px 15px;transition:transform .12s ease, box-shadow .12s ease;line-height:1.2}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;border-radius:6px;padding:9px 15px;min-height:40px;transition:transform .12s ease, box-shadow .12s ease;line-height:1.2}
 .btn:hover{transform:translateY(-2px)}
 .btn:focus-visible{outline:3px solid var(--vann);outline-offset:2px}
 .btn-tur{background:var(--hvit);color:var(--dnt);border:2px solid var(--dnt)}
@@ -107,10 +107,47 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
   .loype::before{left:24px}
   details.kort > summary,.kort-innhold{padding-left:16px;padding-right:16px}
   .kort-titler h2{font-size:23px}
+  /* større, lettere treffbare knapper på mobil */
+  .btn{min-height:44px;font-size:15px}
+  .alt .knapper{gap:10px}
 }
+
+/* ---------- SCROLL-FREMDRIFT (topp) ---------- */
+.toppfremdrift{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--dnt),var(--skilt));z-index:50;transition:width .08s linear;border-bottom-right-radius:3px}
+
+/* ---------- TRYKK-TILBAKEMELDING ---------- */
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-rute:active{box-shadow:1px 1px 0 #111}
+details.kort > summary:active{background:#F2F6F2}
+
+/* ---------- SCROLL-REVEAL AV DAGSKORT ---------- */
+@media (prefers-reduced-motion: no-preference){
+  html.js .dag{opacity:0;transform:translateY(20px);transition:opacity .55s ease, transform .55s ease}
+  html.js .dag.vis{opacity:1;transform:none}
+  /* mykt innhold-innslag når et kort åpnes */
+  details.kort[open] > .kort-innhold,details.kort[open] .kort-innhold{animation:innhold-inn .35s ease}
+  @keyframes innhold-inn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .t-merke{transition:transform .25s ease, box-shadow .25s ease}
+  .dag:hover .t-merke{transform:scale(1.06);box-shadow:0 4px 14px rgba(200,16,46,.35)}
+}
+
+/* ---------- SJEKKLISTE: FREMDRIFT ---------- */
+.sjekk-topp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sjekk-teller{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--skilt);white-space:nowrap}
+.sjekk-bar{flex:1;min-width:140px;height:8px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden}
+.sjekk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--skilt),#FFE87A);border-radius:6px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.sjekk-nullstill{background:none;border:1px solid rgba(255,255,255,.3);color:#EDF1EC;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 11px;border-radius:6px;cursor:pointer;transition:background .15s ease}
+.sjekk-nullstill:hover{background:rgba(255,255,255,.12)}
+.sjekk-nullstill:active{transform:scale(.96)}
+.sjekk li label{transition:opacity .2s ease}
+.sjekk li.ferdig label{opacity:.5;text-decoration:line-through;text-decoration-color:var(--skilt)}
+.sjekk-ferdig-merke{opacity:0;transition:opacity .3s ease;color:var(--skilt)}
+.sjekk-ferdig-merke.vis{opacity:1}
 </style>
 </head>
 <body>
+
+<div class="toppfremdrift" id="toppfremdrift" aria-hidden="true"></div>
 
 <div class="wrap">
 
@@ -231,7 +268,7 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
           <p class="om">Guidet bretur til Norges høyeste punkt (2469 moh). Daglige avganger i sesongen — book på forhånd!</p>
           <span class="knapper">
             <a class="btn btn-tur" href="https://ut.no/turforslag/116788" target="_blank" rel="noopener"><span class="t">T</span>Turbeskrivelse</a>
-            <a class="btn btn-info" href="http://www.juvasshytta.no" target="_blank" rel="noopener">Book bretur</a>
+            <a class="btn btn-info" href="https://juvasshytta.no" target="_blank" rel="noopener">Book bretur</a>
             <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Lom%2C+Norway&destination=Juvasshytta%2C+B%C3%B8verdalen%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
           </span>
         </div>
@@ -360,7 +397,7 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
           <div class="alt">
             <span class="navn">Arctic Dome, Bygdin høyfjellshotell</span><span class="meta">spandér-natt ✨</span>
             <p class="om">Sove under stjernehimmelen i glasskuppel etter toppturen. Historisk hotell fra 1912 med nydelig mat.</p>
-            <span class="knapper"><a class="btn btn-info" href="http://www.bygdin.com" target="_blank" rel="noopener">Bygdin.com</a></span>
+            <span class="knapper"><a class="btn btn-info" href="https://www.bygdin.com" target="_blank" rel="noopener">Bygdin.com</a></span>
           </div>
           <div class="alt">
             <span class="navn">Camping/leilighet på Beitostølen</span><span class="meta">dusj + fasiliteter</span>
@@ -394,7 +431,7 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
           <p class="om">En av Norges fineste grusruter over stølsfjellet. Lei sykler på Beitostølen og ta en etappe.</p>
           <span class="knapper">
             <a class="btn btn-tur" href="https://mjolkevegen.no" target="_blank" rel="noopener"><span class="t">T</span>Rutebeskrivelse</a>
-            <a class="btn btn-info" href="http://www.beitostolenrental.com" target="_blank" rel="noopener">Sykkelleie</a>
+            <a class="btn btn-info" href="https://www.beitostolenrental.com" target="_blank" rel="noopener">Sykkelleie</a>
           </span>
         </div>
         <details class="flere">
@@ -501,7 +538,7 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
           <span class="navn">Kanopadling — Neset Camping, Byglandsfjord</span><span class="meta">2–3 t · kanoleie</span>
           <p class="om">Lei kano rett fra stranda og padle på Byglandsfjorden. Kan også brukes som siste overnatting.</p>
           <span class="knapper">
-            <a class="btn btn-info" href="http://www.neset.no" target="_blank" rel="noopener">Neset Camping</a>
+            <a class="btn btn-info" href="https://neset.no" target="_blank" rel="noopener">Neset Camping</a>
             <a class="btn btn-rute" href="https://www.google.com/maps/dir/?api=1&origin=Valle%2C+Norway&destination=Neset+Camping%2C+Byglandsfjord%2C+Norway&travelmode=driving" target="_blank" rel="noopener">▸ Kjørerute</a>
           </span>
         </div>
@@ -545,9 +582,14 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
 <section class="sjekk" id="sjekkliste">
   <h2>Sjekkliste før avreise</h2>
   <p>Huk av etter hvert — avhukingene lagres i nettleseren din og huskes til neste besøk.</p>
+  <div class="sjekk-topp">
+    <span class="sjekk-teller" id="sjekk-teller">0 / 10 klart</span>
+    <span class="sjekk-bar"><i id="sjekk-bar"></i></span>
+    <button type="button" class="sjekk-nullstill" id="sjekk-nullstill">Nullstill</button>
+  </div>
   <ul>
     <li><input type="checkbox" id="c1"><label for="c1">Book <a href="https://gjende.no" target="_blank" rel="noopener">Gjende-ferga</a> — tidlig avgang til Memurubu</label></li>
-    <li><input type="checkbox" id="c2"><label for="c2">Book <a href="http://www.juvasshytta.no" target="_blank" rel="noopener">guidet bretur Galdhøpiggen</a></label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Book <a href="https://juvasshytta.no" target="_blank" rel="noopener">guidet bretur Galdhøpiggen</a></label></li>
     <li><input type="checkbox" id="c3"><label for="c3">Sjekk <a href="https://www.vegvesen.no/trafikk" target="_blank" rel="noopener">Trollstigen-status</a> dagen før</label></li>
     <li><input type="checkbox" id="c4"><label for="c4">Sjekk <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> — Besseggen/Knutshøe kun i god sikt</label></li>
     <li><input type="checkbox" id="c5"><label for="c5">Hengekøyer + underquilt/liggeunderlag + tarp</label></li>
@@ -568,12 +610,30 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
 </div>
 
 <script>
-/* Persistent sjekkliste: husker avhukinger i localStorage mellom besøk */
+/* Markér at JS er aktivt (styrer scroll-reveal — uten JS vises alt) */
+document.documentElement.classList.add('js');
+
+/* Persistent sjekkliste + fremdriftsmåler */
 (function(){
   var KEY = 'roadtrip-sjekkliste';
-  var bokser = document.querySelectorAll('#sjekkliste input[type=checkbox]');
+  var bokser = Array.prototype.slice.call(document.querySelectorAll('#sjekkliste input[type=checkbox]'));
+  var teller = document.getElementById('sjekk-teller');
+  var bar = document.getElementById('sjekk-bar');
+  var nullstill = document.getElementById('sjekk-nullstill');
+  var total = bokser.length;
   var lagret = {};
   try { lagret = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { lagret = {}; }
+
+  function oppdaterVisning(){
+    var antall = 0;
+    bokser.forEach(function(b){
+      var li = b.closest('li');
+      if (b.checked){ antall++; if (li) li.classList.add('ferdig'); }
+      else if (li){ li.classList.remove('ferdig'); }
+    });
+    if (teller) teller.textContent = antall + ' / ' + total + (antall === total ? ' klart ✓' : ' klart');
+    if (bar) bar.style.width = (total ? (antall/total*100) : 0) + '%';
+  }
 
   function lagre(){
     var data = {};
@@ -583,8 +643,60 @@ footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;co
 
   bokser.forEach(function(b){
     if (lagret[b.id]) b.checked = true;
-    b.addEventListener('change', lagre);
+    b.addEventListener('change', function(){ lagre(); oppdaterVisning(); });
   });
+  if (nullstill){
+    nullstill.addEventListener('click', function(){
+      bokser.forEach(function(b){ b.checked = false; });
+      lagre(); oppdaterVisning();
+    });
+  }
+  oppdaterVisning();
+})();
+
+/* Scroll-fremdrift øverst */
+(function(){
+  var bar = document.getElementById('toppfremdrift');
+  if (!bar) return;
+  var ticking = false;
+  function oppdater(){
+    var h = document.documentElement;
+    var maks = h.scrollHeight - h.clientHeight;
+    var p = maks > 0 ? (h.scrollTop || window.pageYOffset) / maks : 0;
+    bar.style.width = Math.min(100, Math.max(0, p*100)) + '%';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(oppdater); }
+  }, {passive:true});
+  oppdater();
+})();
+
+/* Mykt innslag av dagskortene når de scrolles inn i bildet.
+   Scroll-basert (ikke IntersectionObserver) for å unngå at kort kan bli
+   stående usynlige etter et anker-hopp — alt som er i eller over bildet vises. */
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var kort = [].slice.call(document.querySelectorAll('.dag'));
+  var ticking = false;
+  function sjekk(){
+    var h = window.innerHeight;
+    kort = kort.filter(function(k){
+      if (k.getBoundingClientRect().top < h * 0.92){ k.classList.add('vis'); return false; }
+      return true;
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(sjekk); }
+  }, {passive:true});
+  window.addEventListener('resize', sjekk, {passive:true});
+  /* kjør etter at layout/anker-hopp har satt seg, så ingen kort blir stående usynlig */
+  window.addEventListener('load', sjekk);
+  sjekk();
+  requestAnimationFrame(sjekk);
+  setTimeout(sjekk, 300);
+  setTimeout(sjekk, 1200);
 })();
 </script>
 
